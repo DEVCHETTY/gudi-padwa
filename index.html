@@ -1,0 +1,139 @@
+// ================= FRONTEND (index.html) =================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Gudi Padwa Wishes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      color: white;
+      background: linear-gradient(135deg, #4a00e0, #8e2de2);
+    }
+
+    .container {
+      padding: 40px 20px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+    }
+
+    input, textarea {
+      padding: 10px;
+      width: 260px;
+      border-radius: 10px;
+      border: none;
+      margin-top: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: gold;
+      cursor: pointer;
+      margin: 10px;
+      font-weight: bold;
+    }
+
+    .wish {
+      margin-top: 25px;
+      font-size: 1.4rem;
+      animation: glow 1s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { color: white; }
+      to { color: gold; }
+    }
+
+    footer {
+      margin-top: 40px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🌸 Happy Gudi Padwa 🌸</h1>
+
+  <input type="text" id="nameInput" placeholder="Enter your name" />
+  <br>
+  <textarea id="customMsg" placeholder="Write your message"></textarea>
+  <br>
+
+  <button onclick="generateWish()">Generate Wish</button>
+  <button onclick="shareWish()">Share on WhatsApp</button>
+
+  <div class="wish" id="wishText"></div>
+  <h3 id="visitorCount"></h3>
+</div>
+
+<footer>Made with ❤️ to spread happiness</footer>
+
+<!-- Background Music -->
+<audio autoplay loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Confetti Library -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+function generateWish() {
+  const name = document.getElementById('nameInput').value;
+  const custom = document.getElementById('customMsg').value;
+
+  if(name === ""){
+    alert("Enter your name!");
+    return;
+  }
+
+  const msg = custom || "May this year bring happiness, success and prosperity!";
+
+  const wish = `✨ Happy Gudi Padwa, ${name}! ✨\n${msg}`;
+
+  document.getElementById('wishText').innerText = wish;
+
+  // Confetti 🎉
+  confetti();
+
+  fetch('/saveWish', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name })
+  })
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById('visitorCount').innerText = `Visitors: ${data.count}`;
+  });
+}
+
+function shareWish() {
+  const text = document.getElementById('wishText').innerText;
+  if(!text) return alert("Generate wish first!");
+
+  const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(url, '_blank');
+}
+
+// Auto load name from URL
+const params = new URLSearchParams(window.location.search);
+if(params.get('name')){
+  document.getElementById('nameInput').value = params.get('name');
+  generateWish();
+}
+</script>
+
+</body>
+</html>
+
+
+
+
